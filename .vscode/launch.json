@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "SimulationBlackHole",
+            "request": "launch",
+            "mainClass": "SimulationBlackHole",
+            "projectName": "SimulationBlackHole_1f40f8b4",
+            "vmArgs": "--module-path \"C:/Users/lefeu/Desktop/javaFX/javafx-sdk-21.0.8/lib\" --add-modules javafx.controls,javafx.fxml"
+        },
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}",
+            "vmArgs": "--module-path \"C:/Users/lefeu/Desktop/javaFX/javafx-sdk-21.0.8/lib\" --add-modules javafx.controls,javafx.fxml"
+        },
+        {
+            "type": "java",
+            "name": "SimulationBlackHole (alt)",
+            "request": "launch",
+            "mainClass": "SimulationBlackHole",
+            "projectName": "SimulationBlackHole_1f40f8b4",
+            "vmArgs": "--module-path \"C:/Users/lefeu/Desktop/javaFX/javafx-sdk-21.0.8/lib\" --add-modules javafx.controls,javafx.fxml"
+        }
+    ]
+}
