@@ -21,8 +21,9 @@ public class SimulationBlackHole extends Application {
     public final double SCALE_DISTANCE = 1e6;
     private final double MASSE_SOLAIRE = 1.989e30; //   1.989x10^30 kg = 1 masse solaire
     private final double MASSE_SAGITTARIUS = 4e6 * MASSE_SOLAIRE; 
-    private double timeSpeed = 5_000.0;
+    private double timeSpeed = 500.0;
     private final double celerity = 2.99792458e9;
+
 
     public static void main(String[] args) throws Exception {
         launch(args);
@@ -40,17 +41,23 @@ public class SimulationBlackHole extends Application {
 
         List<Particule> lights = new ArrayList<>();;
 
-        for (int i = 0; i < 500; i++){
-            Particule light = new Particule(
-            new Point3D(13750+i, 550-i, 0),
-            new Point3D(0, 0, 0), // vitesse en pixels/s
-            0.0,
-            root
-            );
+        for (int i = 0; i < 360; i++) {
+            // Conversion de l'angle en radians
+            double angleRadians = Math.toRadians(i);
+            // Calcul des coordonnées x et y
+            double x = WIDTH/2 + HEIGHT/2 * Math.cos(angleRadians);
+            double y = WIDTH/2 + HEIGHT/2 * Math.sin(angleRadians);
 
+            // Création de la particule
+            Particule light = new Particule(
+                new Point3D(x, y, 0), // Position en cercle
+                new Point3D(0, 0, 0), // Vitesse initiale nulle
+                0.0,
+                root
+            );
             lights.add(light);
         }
-        
+                
 
         // Animation des orbites
         new AnimationTimer() {
@@ -74,28 +81,17 @@ public class SimulationBlackHole extends Application {
                     Point3D acce = Physique.calculerAcceleration(light.getPosition(), saggitarius.getPosition(), saggitarius.getWeight());
 
                     Point3D acceScaled = new Point3D(
-                        -acce.getX() / SCALE_DISTANCE,
-                        -acce.getY() / SCALE_DISTANCE,
-                        -acce.getZ() / SCALE_DISTANCE
+                        -acce.getX(),
+                        -acce.getY(),
+                        -acce.getZ()
                     );
 
-                    
-                    
-                    
 
-                    double distance = light.getPosition().distance(saggitarius.getPosition());
-                    if(saggitarius.isInsideHorizon(light.getPosition()) == true){
-                        //dilatation du temps
-                        double dillatation = Physique.calculerFacteurDilatationTemps(distance, saggitarius.getRayonSchwarzschild());
-                        double localDeltaT = deltaT * dillatation;
-                        light.updatePosition(acceScaled, localDeltaT / timeSpeed);
-                        System.out.println("here : " + saggitarius.getRayonSchwarzschild() );
-                    }else{
-                        light.updatePosition(acceScaled, time);
-                        System.out.println("not here");
-                    }
-
+                    // Dans la boucle d'animation
                     
+                    // Pas besoin de diviser par SCALE_DISTANCE ici, car l'accélération est déjà en m/s²
+                    light.updatePosition(acceScaled, time, saggitarius.getRayonSchwarzschild(), saggitarius.getPosition());
+                    System.out.println("Pos light : " + light.getPosition().toString());
                     light.render();
                     saggitarius.render();
 

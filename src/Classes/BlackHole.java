@@ -25,20 +25,18 @@ public class BlackHole {
 
     protected Sphere sprite;
 
-    public BlackHole(String nom , Double weight, Point3D position, Group root){
+    public BlackHole(String nom, Double weight, Point3D position, Group root) {
         this.nom = nom;
         this.position = position;
         this.root = root;
         this.weight = weight;
-        this.rayonSchwarzschild = (2 * 6.67430e-11 * weight / Math.pow(2.99792458e8, 2)) / SCALE_DISTANCE;
-
-        // Calcul du rayon en km : 1 masse solaire = 6 km
-        double rayonKm = (weight / MASSE_SOLAIRE) * 6;
-
-        // Conversion en pixels (ou unités graphiques)
+        // Rayon de Schwarzschild en mètres
+        this.rayonSchwarzschild = 2 * G * weight / (celerity * celerity);
+        // Conversion en pixels
+        this.rayonSchwarzschild /= SCALE_DISTANCE;
+        // Rayon graphique (pour l'affichage)
+        double rayonKm = (weight / MASSE_SOLAIRE) * 3; // 3 km par masse solaire
         this.radius = rayonKm / SCALE_DISTANCE;
-
-        System.out.println("Rayon calculé : " + rayonKm + " km (" + this.radius + " px)");
     }
 
     // méthode qui calcule l'attration d'un troue noir sur un autres astre et qui retourne cette force en NEWTON

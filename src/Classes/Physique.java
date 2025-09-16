@@ -3,20 +3,24 @@ package Classes;
 import javafx.geometry.Point3D;
 
 public class Physique {
-    public static Point3D calculerAcceleration(Point3D positionParticule, Point3D positionTrouNoir, double masseTrouNoir) {
+        public static Point3D calculerAcceleration(Point3D positionParticule, Point3D positionTrouNoir, double masseTrouNoir) {
         // Calcul du vecteur r = positionTrouNoir - positionParticule
         double rx = positionTrouNoir.getX() - positionParticule.getX();
         double ry = positionTrouNoir.getY() - positionParticule.getY();
         double rz = positionTrouNoir.getZ() - positionParticule.getZ();
-
         double distance = Math.sqrt(rx * rx + ry * ry + rz * rz);
+
+        // Évite la division par zéro
+        if (distance == 0) {
+            return new Point3D(0, 0, 0);
+        }
 
         // Normalisation du vecteur r
         double rUnitaireX = rx / distance;
         double rUnitaireY = ry / distance;
         double rUnitaireZ = rz / distance;
 
-        // Calcul de l'accélération
+        // Calcul de l'accélération (en m/s²)
         double G = 6.67430e-11;
         double accelerationMagnitude = G * masseTrouNoir / (distance * distance);
 

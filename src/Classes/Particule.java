@@ -18,6 +18,9 @@ public class Particule {
     private Group root;
     private Double radius; 
     
+    private final double SCALE_DISTANCE = 1e6;
+
+
     public Particule(Point3D position, Point3D vitesse, double masse, Group root){
         this.position = position;
         this.vitesse = vitesse;
@@ -25,38 +28,43 @@ public class Particule {
         this.root = root;
     }
 
-    public void render(){
-        if (this.sprite == null){
+    public void render() {
+        if (this.sprite == null) {
             double r = (this.radius != null) ? this.radius : 1.0;
             Sphere sphere = new Sphere(r);
-
             PhongMaterial material = new PhongMaterial();
-            material.setDiffuseColor(Color.WHITE); 
-
+            material.setDiffuseColor(Color.WHITE);
             sphere.setMaterial(material);
             this.sprite = sphere;
             root.getChildren().add(sphere);
         }
-
+        // Met à jour la position graphique SANS multiplier par deltaTLocal
         this.sprite.setTranslateX(this.position.getX());
         this.sprite.setTranslateY(this.position.getY());
         this.sprite.setTranslateZ(this.position.getZ());
-
     }
 
     public Point3D getPosition(){
         return position;
     }
 
-    public void updatePosition(Point3D acceleration, double deltaT) {
+    public void updatePosition(Point3D acceleration, double deltaT, double rayonSchwarzschild, Point3D positionTrouNoir) {
+        // Calcule la distance actuelle au trou noir
+        double distance = this.getPosition().distance(positionTrouNoir);
 
-        // Mise à jour de la vitesse
-        double newVX = vitesse.getX() + acceleration.getX() * deltaT;
-        double newVY = vitesse.getY() + acceleration.getY() * deltaT;
-        double newVZ = vitesse.getZ() + acceleration.getZ() * deltaT;
+        // Calcule le facteur de dilatation du temps
+        double facteurDilatation = Physique.calculerFacteurDilatationTemps(distance, rayonSchwarzschild);
 
-        // Limite la vitesse à la célérité (vitesse de la lumière)
-        double celerity = 2.99792458e9 / 1e6; // adapte à SCALE_DISTANCE si nécessaire
+        // Applique la dilatation au pas de temps
+        double deltaTLocal = deltaT * facteurDilatation;
+
+        // Mise à jour de la vitesse (avec accélération)
+        double newVX = vitesse.getX() + acceleration.getX() * deltaTLocal;
+        double newVY = vitesse.getY() + acceleration.getY() * deltaTLocal;
+        double newVZ = vitesse.getZ() + acceleration.getZ() * deltaTLocal;
+
+        // Limite la vitesse à la vitesse de la lumière (adaptée à l'échelle)
+        double celerity = 2.99792458e8 / SCALE_DISTANCE; // Vitesse de la lumière en pixels/s
         double norm = Math.sqrt(newVX * newVX + newVY * newVY + newVZ * newVZ);
         if (norm > celerity) {
             double scale = celerity / norm;
@@ -65,21 +73,21 @@ public class Particule {
             newVZ *= scale;
         }
 
+        // Met à jour la vitesse
         this.vitesse = new Point3D(newVX, newVY, newVZ);
 
         // Mise à jour de la position
-        double newX = position.getX() + this.vitesse.getX() * deltaT;
-        double newY = position.getY() + this.vitesse.getY() * deltaT;
-        double newZ = position.getZ() + this.vitesse.getZ() * deltaT;
-        this.position = new Point3D(newX, newY, newZ);
+        double newX = position.getX() + this.vitesse.getX() * deltaTLocal;
+        double newY = position.getY() + this.vitesse.getY() * deltaTLocal;
+        double newZ = position.getZ() + this.vitesse.getZ() * deltaTLocal;
 
-        // Met à jour la position graphique si le sprite existe
-        if (this.sprite != null) {
-            this.sprite.setTranslateX(this.position.getX());
-            this.sprite.setTranslateY(this.position.getY());
-            this.sprite.setTranslateZ(this.position.getZ());
-        }
+        // Met à jour la position
+        this.position = new Point3D(newX, newY, newZ);
     }
+
+
+
+    
 
     public void discard() {
         if (sprite != null && root != null) {
