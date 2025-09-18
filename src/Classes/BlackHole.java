@@ -1,100 +1,55 @@
 package Classes;
 
+import java.io.InputStream;
+
+import javafx.geometry.Point3D;
 import javafx.scene.Group;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.PhongMaterial;
 import javafx.scene.shape.Sphere;
 
-import javax.swing.text.MaskFormatter;
 
-import javafx.geometry.Point3D;
 public class BlackHole {
 
-    public String nom;
-    private Double weight; // en kg
-    private Point3D position; 
-    private Double radius;
-    private Group root;
-    private double rayonSchwarzschild;
+    private final double G = 6.67430e-11;
+    private final double c = 299792458.0;  
 
-    private final double MASSE_SOLAIRE = 1.989e30; // Correction: 1.989e30 kg = 1 masse solaire
-    private final double SCALE_DISTANCE = 1e6;      // 1 pixel = 1 000 000 km
-    private final double G = 6.67e-11;      // 1 pixel = 1 000 000 km
-    private final double celerity = 2.99792458e9;
+    public Point3D position;
+    private double masse;
+    public double h_e; //Horizon des evenements
 
+    private Sphere sprite;
+    public Group root;
+    private PhongMaterial material;
 
-    protected Sphere sprite;
-
-    public BlackHole(String nom, Double weight, Point3D position, Group root) {
-        this.nom = nom;
+    public BlackHole(Point3D position, double masse, Group root){
         this.position = position;
+        this.masse = masse;
+        this.h_e = (2.0 * G * masse) / (c * c);
         this.root = root;
-        this.weight = weight;
-        // Rayon de Schwarzschild en mètres
-        this.rayonSchwarzschild = 2 * G * weight / (celerity * celerity);
-        // Conversion en pixels
-        this.rayonSchwarzschild /= SCALE_DISTANCE;
-        // Rayon graphique (pour l'affichage)
-        double rayonKm = (weight / MASSE_SOLAIRE) * 3; // 3 km par masse solaire
-        this.radius = rayonKm / SCALE_DISTANCE;
     }
 
-    // méthode qui calcule l'attration d'un troue noir sur un autres astre et qui retourne cette force en NEWTON
-    public double calculateAttraction(double poidsAstre, double distance){
-        
-        double top = G * poidsAstre * this.weight;
+    public void draw(){
+        if (this.sprite == null) {
+            Sphere sphere = new Sphere(h_e);
 
-        double bottom = distance * distance;
-    
-        return (top/bottom);
-    }
-
-    public double getRayonSchwarzschild() {
-            return rayonSchwarzschild;
-        }
-
-    
-
-    public Point3D getPosition(){
-        return this.position;
-    }
-
-    public double getWeight(){
-        return this.weight;
-    }
-
-    public double getRadius(){
-        return this.radius;
-    }
-
-
-
-    public boolean render(){
-        if (this.sprite == null){
-            double r = (this.radius != null) ? this.radius : 1.0;
-            Sphere sphere = new Sphere(r);
-
+            // Création du matériau avec texture
             PhongMaterial material = new PhongMaterial();
-            material.setDiffuseColor(Color.BLACK); 
-
+            material.setDiffuseColor(Color.RED); 
             sphere.setMaterial(material);
+
+            this.material = material; // garder référence
             this.sprite = sphere;
             root.getChildren().add(sphere);
+            // System.out.println("rendered at : " + this.position.toString() + "/ Size of : " + this.h_e / 2);
         }
 
+        // Mettre à jour seulement la position du sprite
         this.sprite.setTranslateX(this.position.getX());
         this.sprite.setTranslateY(this.position.getY());
         this.sprite.setTranslateZ(this.position.getZ());
 
-        return true;
-    }
-
-    public boolean isInsideHorizon(Point3D posParticule){
-        double dx = posParticule.getX() - this.position.getX();
-        double dy = posParticule.getY() - this.position.getY();
-        double dz = posParticule.getZ() - this.position.getZ();
-        double distance = Math.sqrt(dx*dx + dy*dy + dz*dz);
-        return distance <= this.rayonSchwarzschild;
-
+        
     }
 }

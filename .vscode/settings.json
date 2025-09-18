@@ -11,7 +11,9 @@
         "c:\\Users\\lefeu\\Desktop\\javaFX\\javafx-sdk-21.0.8\\lib\\javafx.media.jar",
         "c:\\Users\\lefeu\\Desktop\\javaFX\\javafx-sdk-21.0.8\\lib\\javafx.swing.jar",
         "c:\\Users\\lefeu\\Desktop\\javaFX\\javafx-sdk-21.0.8\\lib\\javafx.web.jar",
-        "c:\\Users\\lefeu\\Desktop\\javaFX\\javafx-sdk-21.0.8\\lib\\javafx-swt.jar"
+        "c:\\Users\\lefeu\\Desktop\\javaFX\\javafx-sdk-21.0.8\\lib\\javafx-swt.jar",
+        "c:\\Users\\lefeu\\Desktop\\javaFX\\lib\\jocl-2.0.4.jar"
     ],
-    "java.project.resourceOutputPath": "bin"
+    "java.project.resourceOutputPath": "bin",
+    "java.debug.settings.onBuildFailureProceed": true
 }
